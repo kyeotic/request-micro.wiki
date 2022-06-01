@@ -10,10 +10,10 @@ This library is a fork from the the very well done [simple-get](https://github.c
 This module is designed to be the lightest possible wrapper on top of node.js `http`, but supporting:
 
 - follows redirects
-- supports HTTPS
-- supports convenience `url` key so there's no need to use `url.parse` on the url when specifying options
-- returns promises by default
-- supports stream via `.raw()`
+- HTTPS
+- convenience `url` key so there's no need to use `url.parse` on the url when specifying options
+- promises by default
+- streams via `.raw()`
 
 
 All this in < 100 lines of code.
@@ -40,8 +40,8 @@ With that in mind.
 
 Doesn't get easier than this:
 
-```js
-const request = require('request-micro')
+```ts
+import request from 'request-micro'
 
 const response = await request('http://example.com')
 console.log(res.statusCode) // 200
@@ -53,10 +53,10 @@ console.log(res.data) // Buffer('this is the server response')
 
 For working with streams
 
-```js
-const request = require('request-micro')
+```ts
+import { raw } from 'request-micro'
 
-request.raw('http://example.com', function (err, res) {
+raw('http://example.com', function (err, res) {
   if (err) throw err
   console.log(res.statusCode) // 200
   res.pipe(process.stdout) // `res` is a stream
@@ -67,8 +67,8 @@ request.raw('http://example.com', function (err, res) {
 
 For `POST`, call `request.post` or use option `{ method: 'POST' }`.
 
-```js
-var request = require('request-micro')
+```ts
+import request, { post } = from 'request-micro'
 
 var opts = {
   url: 'http://example.com',
@@ -76,15 +76,15 @@ var opts = {
 }
 
 const resp = await request(opts)
-// OR const resp = await request.post(opts.url)
+// OR const resp = await post(opts.url)
 console.log(resp.data) // Buffer('this is the server response')
 
 ```
 
 A more complex example:
 
-```js
-var request = require('request-micro')
+```ts
+import request from 'request-micro'
 
 const resp = await request({
   url: 'http://example.com',
@@ -103,8 +103,8 @@ const resp = await request({
 
 You can serialize/deserialize request and response with JSON:
 
-```js
-var request = require('request-micro')
+```ts
+import request from 'request-micro'
 
 var opts = {
   method: 'POST',
