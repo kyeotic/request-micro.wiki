@@ -12,6 +12,9 @@ This module is designed to be the lightest possible wrapper on top of node.js `h
 - follows redirects
 - supports HTTPS
 - supports convenience `url` key so there's no need to use `url.parse` on the url when specifying options
+- returns promises by default
+- supports stream via `.raw()`
+
 
 All this in < 100 lines of code.
 
@@ -38,13 +41,12 @@ With that in mind.
 Doesn't get easier than this:
 
 ```js
-var request = require('request-micro')
+const request = require('request-micro')
 
-request('http://example.com', function (err, res, data) {
-  if (err) throw err
-  console.log(res.statusCode) // 200
-  console.log(data) // Buffer('this is the server response')
-})
+const response = await request('http://example.com')
+console.log(res.statusCode) // 200
+console.log(res.data) // Buffer('this is the server response')
+
 ```
 
 ### getting the raw response
@@ -52,9 +54,9 @@ request('http://example.com', function (err, res, data) {
 For working with streams
 
 ```js
-var request = require('request-micro')
+const request = require('request-micro')
 
-request('http://example.com', function (err, res) {
+request.raw('http://example.com', function (err, res) {
   if (err) throw err
   console.log(res.statusCode) // 200
   res.pipe(process.stdout) // `res` is a stream
@@ -72,10 +74,11 @@ var opts = {
   url: 'http://example.com',
   body: 'this is the POST body'
 }
-request.post(opts, function (err, res, data) {
-  if (err) throw err
-  console.log(data) // Buffer('this is the server response')
-})
+
+const resp = await request(opts)
+// OR const resp = await request.post(opts.url)
+console.log(resp.data) // Buffer('this is the server response')
+
 ```
 
 A more complex example:
@@ -83,7 +86,7 @@ A more complex example:
 ```js
 var request = require('request-micro')
 
-request({
+const resp = await request({
   url: 'http://example.com',
   method: 'POST',
   body: 'this is the POST body',
@@ -93,8 +96,6 @@ request({
   headers: {
     'user-agent': 'my cool app'
   }
-}, function (err, res, data) {
-  /* handle response */
 })
 ```
 
@@ -113,8 +114,7 @@ var opts = {
   },
   json: true
 }
-request.concat(opts, function (err, res, data) {
-  if (err) throw err
-  console.log(data.key) // `data` is an object
-})
+const resp = await request(opts)
+
+console.log(data.key) // `data` is an object
 ```
